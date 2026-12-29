@@ -1966,22 +1966,13 @@ class MIoTClient:
             delay_sec, self.__show_devices_changed_notify)
 
     @final
-    def __show_central_state_changed_notify(self, connected: bool) -> None:
-        conn_status: str = (
-            self._i18n.translate('miot.client.central_state_connected')
-            if connected else
-            self._i18n.translate('miot.client.central_state_disconnected'))
+    def __show_central_state_changed_notify(self, _connected: bool) -> None:
+        # Do not expose central gateway connection state changes as persistent
+        # notifications. Dismiss a stale notification if one already exists.
         self._persistence_notify(
             self.__gen_notify_key('central_state_changed'),
-            self._i18n.translate('miot.client.central_state_changed_title'),
-            self._i18n.translate(key='miot.client.central_state_changed',
-                replace={
-                    'nick_name': self._entry_data.get(
-                                'nick_name', DEFAULT_NICK_NAME),
-                    'uid': self._uid,
-                    'cloud_server': self._cloud_server,
-                    'conn_status': conn_status
-                }))
+            None,
+            None)
 
 @staticmethod
 async def get_miot_instance_async(
